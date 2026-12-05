@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samarqand Katalogi — Qayerda nima bor?</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #1e293b; }
+    header { background: #0f172a; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0 0 8px; font-size: 24px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+
+    .ad-banner {
+      max-width: 900px;
+      margin: 16px auto;
+      padding: 14px;
+      background: #fef3c7;
+      border: 1px dashed #d97706;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    .controls {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      padding: 0 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    input { flex: 1; min-width: 200px; }
+
+    .grid {
+      max-width: 900px;
+      margin: 0 auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .card h3 { margin: 4px 0 8px; font-size: 18px; }
+    .card p { margin: 4px 0; font-size: 14px; color: #475569; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Samarqand Katalogi</h1>
+    <p>Joylar, bozorlar, xizmatlar va ustaxonalar — barchasi bitta joyda</p>
+  </header>
+
+  <!-- Reklama bloki (keyinchalik AdSense yoki boshqa reklamalar kodi shu yerga qo'yiladi) -->
+  <div class="ad-banner">
+    📢 REKLAMA JOYI — Saytga trafik kelgach, bu yerga reklama kodi o‘rnatiladi
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Joy yoki xizmat qidiring (masalan: Registon, bozor)..." />
+    <select id="categorySelect">
+      <option value="all">Barcha bo‘limlar</option>
+      <option value="diqqatga-sazovor">Diqqatga sazovor joylar</option>
+      <option value="bozor">Bozorlar</option>
+      <option value="transport">Transport / Vokzal</option>
+      <option value="xizmat">Xizmatlar</option>
+    </select>
+  </div>
+
+  <div class="grid" id="placesGrid"></div>
+
+  <script>
+    // Boshlang'ich ma'lumotlar massivi (keyinchalik buni avtomatik to'ldiradigan skriptga ulaymiz)
+    const places = [
+      {
+        name: "Registon maydoni",
+        category: "diqqatga-sazovor",
+        categoryLabel: "Diqqatga sazovor joy",
+        area: "Markaz",
+        info: "Samarqandning ramzi — tarixiy majmua va sayyohlik markazi."
+      },
+      {
+        name: "Temiryo‘l vokzali va yonidagi bozor",
+        category: "transport",
+        categoryLabel: "Transport / Vokzal",
+        area: "Temiryo‘l hududi",
+        info: "Katta soatli vokzal maydoni, transport yo‘nalishlari va yaqin savdo nuqtalari."
+      },
+      {
+        name: "Siyob bozori",
+        category: "bozor",
+        categoryLabel: "Bozor",
+        area: "Registon yaqinida",
+        info: "Non, meva-cheva, ziravorlar va milliy mahsulotlar bozori."
+      },
+      {
+        name: "Rudakiy ko‘chasi xizmat nuqtalari",
+        category: "xizmat",
+        categoryLabel: "Xizmatlar",
+        area: "Rudakiy ko‘chasi",
+        info: "Do‘konlar, servis va kundalik xizmatlar joylashgan hudud."
+      }
+    ];
+
+    const grid = document.getElementById("placesGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+
+    function renderPlaces() {
+      const q = searchInput.value.toLowerCase().trim();
+      const cat = categorySelect.value;
+
+      const filtered = places.filter(item => {
+        const matchesCat = cat === "all" || item.category === cat;
+        const matchesText =
+          item.name.toLowerCase().includes(q) ||
+          item.area.toLowerCase().includes(q) ||
+          item.info.toLowerCase().includes(q);
+        return matchesCat && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "<p>Hech narsa topilmadi.</p>";
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card">
+          <span class="badge">${item.categoryLabel}</span>
+          <h3>${item.name}</h3>
+          <p><strong>Hudud:</strong> ${item.area}</p>
+          <p>${item.info}</p>
+        </div>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", renderPlaces);
+    categorySelect.addEventListener("change", renderPlaces);
+    renderPlaces();
+  </script>
+</body>
+</html>
